@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ББ Шоп: окупаемость приложения</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e0c12; --surface-1:#17141d; --surface-2:#201c28; --line:#2d2737;
+  --text-primary:#efeef2; --text-secondary:#9d98a8; --accent:#9b6cff;
+  --series-1:#338ced; --series-2:#e76624; --good:#0aac23; --warn:#d28e05;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font-size:14px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.kicker{letter-spacing:.35em;font-size:11px;color:var(--accent);text-transform:uppercase;font-weight:600}
+h1{font-size:30px;line-height:1.1;margin:6px 0 4px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--text-secondary);max-width:640px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--text-secondary);padding:7px 12px;border-radius:8px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;margin-bottom:14px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px;color:var(--text-secondary);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.row{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin-bottom:10px}
+.row label{font-size:13px}
+.row small,.hint{display:block;color:var(--text-secondary);font-size:11.5px;line-height:1.3}
+.row input[type=range]{grid-column:1/3;width:100%;accent-color:var(--accent);margin:-4px 0 0}
+input[type=number]{width:92px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-primary);border-radius:8px;padding:6px 8px;font:inherit;text-align:right}
+input[type=number]:focus{outline:2px solid var(--accent);outline-offset:0}
+.tag{font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:#3a2a10;color:#f2b84b;margin-left:6px;vertical-align:1px}
+.tag.fact{background:#12301a;color:#5fd27a}
+.switch{display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;user-select:none}
+.switch input{width:38px;height:22px;appearance:none;background:var(--surface-2);border:1px solid var(--line);border-radius:22px;position:relative;cursor:pointer;margin:0}
+.switch input:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--text-secondary);transition:.15s}
+.switch input:checked{background:var(--accent);border-color:var(--accent)}
+.switch input:checked:after{left:18px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi .l{color:var(--text-secondary);font-size:12px}
+.kpi .v{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--text-secondary);font-size:12px;margin-top:2px}
+.kpi.hero{background:linear-gradient(135deg,#2a1a4a,#17141d);border-color:#4a3380}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:2px 0 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+#chart{position:relative}
+#chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:#0b0a0e;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .1s;font-variant-numeric:tabular-nums}
+.tip b{display:block;margin-bottom:3px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--text-secondary);font-weight:600;position:sticky;top:0;background:var(--surface-1)}
+td:first-child,th:first-child{text-align:left}
+tr.pay td{background:rgba(10,172,35,.10)}
+.tbl{max-height:420px;overflow:auto;margin:0 -16px;padding:0 16px}
+.mix .row{grid-template-columns:1fr 60px 70px}
+.mix .row input[type=number]{width:60px}
+.mix .price{color:var(--text-secondary);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{background:var(--surface-2);border:1px solid var(--line);color:var(--text-primary);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.note{color:var(--text-secondary);font-size:12px;margin:4px 0 12px}
+.formula{font-size:12.5px;color:var(--text-secondary)}
+.formula p{margin:0 0 8px}
+@media print{body{background:#fff;color:#000}.card,.kpi{border-color:#ccc;background:#fff}.seg,.btn{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="kicker">Fitness bar · приложение</div>
+    <h1>Через сколько окупится приложение</h1>
+    <div class="sub">Калькулятор для ББ Шопа. Цены взяты из меню бара. Всё, что помечено <span class="tag">допущение</span>, нужно уточнить у владельцев, там стоят примерные цифры.</div>
+  </div>
+  <div>
+    <div class="note" style="margin:0 0 6px">Сценарий</div>
+    <div class="seg" id="presets">
+      <button data-p="low">Осторожный</button>
+      <button data-p="base" class="on">Базовый</button>
+      <button data-p="high">Хороший</button>
+    </div>
+  </div>
+</header>
+
+<div class="grid">
+<aside>
+  <div class="card">
+    <h2>Стоимость работы</h2>
+    <label class="switch"><input type="checkbox" id="lease"> <span>Лизинг (рассрочка), <b id="leaseTotalLbl">85 000 ₽</b></span></label>
+    <div id="cashBox">
+      <div class="row"><label>Разовая оплата, ₽</label><input type="number" id="priceCash" step="1000"></div>
+    </div>
+    <div id="leaseBox" hidden>
+      <div class="row"><label>Сумма по лизингу, ₽</label><input type="number" id="priceLease" step="1000"></div>
+      <div class="row"><label>Первый взнос, ₽</label><input type="number" id="leaseDown" step="1000"></div>
+      <div class="row"><label>Платёж в месяц, ₽</label><input type="number" id="leaseMonthly" step="1000"></div>
+      <div class="note" id="leaseNote"></div>
+    </div>
+    <div class="row"><label>Ежемесячные расходы на приложение, ₽<small>хостинг, поддержка. 0, если не берут</small></label><input type="number" id="opex" step="500"></div>
+  </div>
+
+  <div class="card mix">
+    <h2>Средний чек <span><label style="font-size:11px;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="manualCheck"> вручную</label></span></h2>
+    <div id="mixBox">
+      <div class="note">Доля продаж по разделам меню <span class="tag">допущение</span>. Средняя цена посчитана по меню.</div>
+      <div id="mixRows"></div>
+      <div class="row" style="grid-template-columns:1fr 92px"><label>Доля больших объёмов кофе, %</label><input type="number" id="bigShare" min="0" max="100" step="5"></div>
+      <div class="row" style="grid-template-columns:1fr 92px"><label>Позиций в одном чеке <span class="tag">допущение</span></label><input type="number" id="itemsPerCheck" step="0.05" min="1"></div>
+      <div class="row" style="grid-template-columns:1fr 92px"><label>Добавки на чек, ₽<small>протеин +100, сироп +30 и т.п.</small></label><input type="number" id="addons" step="5"></div>
+    </div>
+    <div id="manualBox" hidden>
+      <div class="row" style="grid-template-columns:1fr 92px"><label>Средний чек, ₽</label><input type="number" id="checkManual" step="10"></div>
+    </div>
+    <div class="row" style="grid-template-columns:1fr 92px"><label>Маржа с чека, % <span class="tag">допущение</span><small id="markupHint"></small></label><input type="number" id="margin" min="0" max="95" step="1"></div>
+  </div>
+
+  <div class="card">
+    <h2>Новые гости через приложение</h2>
+    <div class="row"><label>Новых гостей в месяц <span class="tag">допущение</span><small>пришли благодаря приложению: бот, реклама в ТЦ, зал, «позови друга»</small></label><input type="number" id="newPerMonth" min="0" step="1"><input type="range" data-for="newPerMonth" min="0" max="150" step="1"></div>
+    <div class="row"><label>Заказов в месяц у такого гостя</label><input type="number" id="newVisits" min="0" step="0.5"><input type="range" data-for="newVisits" min="0" max="12" step="0.5"></div>
+    <div class="row"><label>Отток новых в месяц, %<small>какая доля перестаёт ходить каждый месяц</small></label><input type="number" id="churn" min="0" max="100" step="1"><input type="range" data-for="churn" min="0" max="60" step="1"></div>
+  </div>
+
+  <div class="card">
+    <h2>Переход постоянных гостей</h2>
+    <div class="row"><label>Постоянных гостей сейчас <span class="tag">допущение</span><small>уточнить у владельцев по МоемуСкладу</small></label><input type="number" id="baseClients" min="0" step="10"><input type="range" data-for="baseClients" min="0" max="2000" step="10"></div>
+    <div class="row"><label>Заказов в месяц у постоянного</label><input type="number" id="baseVisits" min="0" step="0.5"><input type="range" data-for="baseVisits" min="0" max="20" step="0.5"></div>
+    <div class="row"><label>Сколько перейдёт в приложение, %</label><input type="number" id="migrTarget" min="0" max="100" step="1"><input type="range" data-for="migrTarget" min="0" max="100" step="1"></div>
+    <div class="row"><label>За сколько месяцев</label><input type="number" id="migrMonths" min="1" step="1"><input type="range" data-for="migrMonths" min="1" max="18" step="1"></div>
+    <div class="row"><label>Рост частоты заказов в приложении, %<small>заказ заранее без очереди, напоминания, бонусы</small></label><input type="number" id="upFreq" step="1"><input type="range" data-for="upFreq" min="0" max="50" step="1"></div>
+    <div class="row"><label>Рост среднего чека в приложении, %<small>допродажи: добавки, второй напиток</small></label><input type="number" id="upCheck" step="1"><input type="range" data-for="upCheck" min="0" max="30" step="1"></div>
+  </div>
+
+  <div class="card" id="drvCard">
+    <h2>Будущие функции</h2>
+    <div class="note">Включите, чтобы увидеть, как каждая ускоряет окупаемость. Все цифры здесь <span class="tag">допущение</span>.</div>
+
+    <label class="switch"><input type="checkbox" data-drv="ref"> <span><b>Пригласи друга</b>: −10% и другу, и пригласившему</span></label>
+    <div data-box="ref" hidden>
+      <div class="row"><label>Приглашённых в месяц</label><input type="number" data-dk="ref.n" min="0" step="1"></div>
+      <div class="row"><label>Скидка каждому, %<small>на один заказ другу и один пригласившему</small></label><input type="number" data-dk="ref.disc" min="0" max="50" step="1"></div>
+    </div>
+
+    <label class="switch"><input type="checkbox" data-drv="blog"> <span><b>Партнёрка для блогеров</b>: ссылка с учётом заказов</span></label>
+    <div data-box="blog" hidden>
+      <div class="row"><label>Новых гостей от блогеров в месяц</label><input type="number" data-dk="blog.n" min="0" step="1"></div>
+      <div class="row"><label>Вознаграждение блогеру, % от заказов<small>скидкой или бонусами, со всех заказов его гостей</small></label><input type="number" data-dk="blog.disc" min="0" max="50" step="1"></div>
+    </div>
+
+    <label class="switch"><input type="checkbox" data-drv="mall"> <span><b>Охват Рамус Молла и зала DDX</b></span></label>
+    <div data-box="mall" hidden>
+      <div class="row"><label>Новых гостей в месяц<small>сотрудники ТЦ, посетители зала по соседству</small></label><input type="number" data-dk="mall.n" min="0" step="1"></div>
+      <div class="row"><label>Расходы на продвижение, ₽/мес<small>листовки, QR, стойки, акции</small></label><input type="number" data-dk="mall.cost" min="0" step="500"></div>
+    </div>
+
+    <label class="switch"><input type="checkbox" data-drv="part"> <span><b>Магазины-партнёры</b>: скидка 10 минут после покупки</span></label>
+    <div data-box="part" hidden>
+      <div class="row"><label>Заказов по партнёрке в месяц</label><input type="number" data-dk="part.n" min="0" step="1"></div>
+      <div class="row"><label>Скидка по партнёрке, %</label><input type="number" data-dk="part.disc" min="0" max="50" step="1"></div>
+    </div>
+    <div class="note" id="drvSum"></div>
+  </div>
+
+  <div class="card">
+    <h2>Прочее</h2>
+    <div class="row"><label>Бонусы/кешбэк в приложении, %<small>расход: с каждого заказа в приложении</small></label><input type="number" id="cashback" min="0" max="30" step="1"></div>
+    <div class="row"><label>Горизонт расчёта, мес</label><input type="number" id="horizon" min="6" max="48" step="1"></div>
+    <button class="btn" id="reset">Сбросить к сценарию</button>
+  </div>
+</aside>
+
+<main>
+  <div class="kpis">
+    <div class="kpi hero"><div class="l">Окупаемость</div><div class="v" id="kPayback">—</div><div class="s" id="kPaybackS"></div></div>
+    <div class="kpi"><div class="l">Доп. прибыль в месяц</div><div class="v" id="kMonthly">—</div><div class="s" id="kMonthlyS"></div></div>
+    <div class="kpi"><div class="l">Средний чек</div><div class="v" id="kCheck">—</div><div class="s" id="kCheckS"></div></div>
+    <div class="kpi"><div class="l" id="kNetL">Итог за период</div><div class="v" id="kNet">—</div><div class="s" id="kNetS"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Накопленная прибыль от приложения и вложения</h2>
+    <div class="legend"><span><i style="background:var(--series-1)"></i>Прибыль от приложения, накопительно</span><span><i style="background:var(--series-2)"></i>Заплачено за приложение, накопительно</span></div>
+    <div id="chart"><div class="tip" id="tip"></div></div>
+    <div class="note">Окупилось, когда синяя линия дошла до полной стоимости работы (пунктир). Пока синяя выше оранжевой, платежи по лизингу уже идут из прибыли приложения.</div>
+  </div>
+
+  <div class="card">
+    <h2>По месяцам</h2>
+    <div class="tbl"><table id="tbl"></table></div>
+    <div class="note">Зелёным отмечен месяц окупаемости.</div>
+  </div>
+
+  <div class="card formula">
+    <h2>Как считается</h2>
+    <p><b>Новые гости.</b> Каждый месяц приходит N новых, часть уходит (отток). Вся их выручка считается дополнительной, потому что без приложения их бы не было.</p>
+    <p><b>Постоянные гости.</b> Доля перешедших растёт равномерно до цели за заданные месяцы. Они покупали и раньше, поэтому в доход идёт только прирост: чаще заказывают и берут больше. Их обычная выручка в расчёт не входит.</p>
+    <p><b>Прибыль</b> = доп. выручка × маржа − кешбэк со всех заказов в приложении − ежемесячные расходы.</p>
+    <p><b>Окупаемость</b> = первый месяц, когда накопленная прибыль стала не меньше полной стоимости работы (70 000 ₽ или всей суммы лизинга). При лизинге отдельно показано, с какого месяца очередные взносы уже покрываются прибылью.</p>
+    <p><b>Будущие функции.</b> Гости от приглашений, блогеров и охвата ТЦ ведут себя как новые (те же заказы в месяц и отток). Расходы: скидка другу и пригласившему на один заказ каждому, процент блогеру со всех заказов его гостей, бюджет на продвижение в ТЦ, скидка на заказы по магазинам-партнёрам.</p>
+    <p>Не учтены: экономия времени бармена на заказах, комиссии агрегаторов, реклама через рассылки бота. Это плюс к результату, который здесь не посчитан.</p>
+  </div>
+</main>
+</div>
+</div>
+
+<script>
+// Цены из меню Fitness Bar (фото меню от 17.12.2026)
+const MENU = {
+  protein:  {name:'Протеиновые коктейли', items:[290,350,370,420,370,390]},
+  gainer:   {name:'Гейнеры',              items:[370,390,420,390,390]},
+  pre:      {name:'Предтрены',            items:[250,250]},
+  smoothie: {name:'Смузи',                items:[320,370,350,320,370,420]},
+  juice:    {name:'Свежевыжатые соки',    items:[250,250,220,280,290]},
+  coffee:   {name:'Кофе классика',        items:[[120,170],[130,190],[170,250],[170,250],[170,250]]},
+  author:   {name:'Авторские напитки',    items:[[250,290],[250,290],[250,290],[250,290],[250,290],[210,260]]},
+  cold:     {name:'Холодный кофе',        items:[[160,220],[240,280],[260,320],[260,320],[270,330]]},
+};
+const PRESETS = {
+  base:{lease:false,priceCash:70000,priceLease:85000,leaseDown:15000,leaseMonthly:10000,opex:0,
+    manualCheck:false,checkManual:350,bigShare:50,itemsPerCheck:1.15,addons:20,margin:65,
+    mix:{protein:30,gainer:10,pre:5,smoothie:15,juice:5,coffee:15,author:12,cold:8},
+    newPerMonth:12,newVisits:2,churn:20,baseClients:300,baseVisits:3,migrTarget:30,migrMonths:6,upFreq:10,upCheck:5,cashback:3,horizon:24,
+    drv:{ref:{on:false,n:6,disc:10},blog:{on:false,n:8,disc:10},mall:{on:false,n:10,cost:5000},part:{on:false,n:40,disc:10}}},
+  low:{newPerMonth:5,newVisits:1.5,churn:30,baseClients:200,baseVisits:2,migrTarget:20,migrMonths:9,upFreq:5,upCheck:2,margin:60},
+  high:{newPerMonth:20,newVisits:3,churn:15,baseClients:400,baseVisits:3,migrTarget:40,migrMonths:5,upFreq:15,upCheck:8,margin:68},
+};
+const KEY='bbshop-payback-v1';
+let preset='base';
+let S=load();
+
+function freshState(p){const s=structuredClone(PRESETS.base);Object.assign(s,structuredClone(PRESETS[p]||{}));return s}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.s){preset=j.p||'base';const f=freshState(preset);const o=Object.assign(f,j.s);o.drv=Object.assign(freshState('base').drv,j.s.drv||{});return o}}catch(e){}return freshState('base')}
+function save(){localStorage.setItem(KEY,JSON.stringify({p:preset,s:S}))}
+
+const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const k=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+' млн ₽':a>=1e3?Math.round(a/1e3)+' тыс ₽':Math.round(a)+' ₽')};
+function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1==1)return a;return c}
+
+function catAvg(key){const big=S.bigShare/100;const it=MENU[key].items;return it.reduce((s,p)=>s+(Array.isArray(p)?p[0]*(1-big)+p[1]*big:p),0)/it.length}
+function avgCheck(){
+  if(S.manualCheck) return {check:S.checkManual,unit:null};
+  let tot=0,w=0;for(const key in MENU){tot+=catAvg(key)*S.mix[key];w+=S.mix[key]}
+  const unit=w?tot/w:0;return {check:unit*S.itemsPerCheck+S.addons,unit};
+}
+function payments(H){
+  const p=new Array(H+1).fill(0);
+  if(!S.lease){p[1]=S.priceCash}
+  else{let left=S.priceLease;let m=1;const d=Math.min(S.leaseDown,left);p[1]+=d;left-=d;if(d===0)m=0;
+    while(left>0&&m<H){m++;const x=Math.min(S.leaseMonthly,left);p[m]+=x;left-=x}
+    if(left>0)p[H]+=left;}
+  return p;
+}
+function calc(){
+  const H=S.horizon,{check,unit}=avgCheck(),mg=S.margin/100,cb=S.cashback/100;
+  const pay=payments(H),total=pay.reduce((a,b)=>a+b,0),D=S.drv;let aRef=0,aBlog=0,aMall=0,drvProfitSum=0,active=0,cumP=0,cumPay=0,payback=null,covers=null,rows=[];
+  for(let m=1;m<=H;m++){
+    active=active*(1-S.churn/100)+S.newPerMonth;
+    const revNew=active*S.newVisits*check;
+    const share=Math.min(1,m/S.migrMonths)*S.migrTarget/100;
+    const migrated=S.baseClients*share;
+    const baseRevThem=migrated*S.baseVisits*check;
+    const appRevMigr=baseRevThem*(1+S.upFreq/100)*(1+S.upCheck/100);
+    const incMigr=appRevMigr-baseRevThem;
+    // будущие функции: отдельные потоки гостей со своей ценой привлечения
+    const ch=1-S.churn/100;let dRev=0,dCost=0;
+    if(D.ref.on){aRef=aRef*ch+D.ref.n;dRev+=aRef*S.newVisits*check;dCost+=D.ref.n*check*2*D.ref.disc/100}
+    if(D.blog.on){aBlog=aBlog*ch+D.blog.n;const r=aBlog*S.newVisits*check;dRev+=r;dCost+=r*D.blog.disc/100}
+    if(D.mall.on){aMall=aMall*ch+D.mall.n;dRev+=aMall*S.newVisits*check;dCost+=D.mall.cost}
+    if(D.part.on){const r=D.part.n*check;dRev+=r;dCost+=r*D.part.disc/100}
+    const drvProfit=dRev*mg-dRev*cb-dCost;drvProfitSum+=drvProfit;
+    const incRev=revNew+incMigr+dRev;
+    const appRev=revNew+appRevMigr+dRev;
+    const profit=incRev*mg-appRev*cb-S.opex-dCost;
+    cumP+=profit;cumPay+=pay[m];
+    if(payback===null&&total>0&&cumP>=total)payback=m;
+    if(covers===null&&cumP>=cumPay)covers=m;
+    rows.push({m,drvProfit,active:active+aRef+aBlog+aMall,migrated,revNew,incMigr,incRev,appRev,profit,cumP,pay:pay[m],cumPay});
+  }
+  return {rows,payback,covers,check,unit,total,drvProfitSum};
+}
+
+// ---------- UI ----------
+const ids=['priceCash','priceLease','leaseDown','leaseMonthly','opex','checkManual','bigShare','itemsPerCheck','addons','margin','newPerMonth','newVisits','churn','baseClients','baseVisits','migrTarget','migrMonths','upFreq','upCheck','cashback','horizon'];
+const $=id=>document.getElementById(id);
+function buildMix(){
+  const box=$('mixRows');box.innerHTML='';
+  for(const key in MENU){const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<label>${MENU[key].name}</label><input type="number" min="0" max="100" step="1" data-mix="${key}"><span class="price" data-price="${key}"></span>`;box.appendChild(r)}
+  box.querySelectorAll('[data-mix]').forEach(i=>i.addEventListener('input',()=>{S.mix[i.dataset.mix]=+i.value||0;update()}));
+}
+function syncInputs(){
+  ids.forEach(id=>{$(id).value=S[id];const r=document.querySelector(`[data-for="${id}"]`);if(r)r.value=S[id]});
+  $('lease').checked=S.lease;$('manualCheck').checked=S.manualCheck;
+  document.querySelectorAll('[data-mix]').forEach(i=>i.value=S.mix[i.dataset.mix]);
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===preset));
+  document.querySelectorAll('[data-drv]').forEach(c=>c.checked=S.drv[c.dataset.drv].on);
+  document.querySelectorAll('[data-dk]').forEach(i=>{const [a,b]=i.dataset.dk.split('.');i.value=S.drv[a][b]});
+}
+ids.forEach(id=>{
+  $(id).addEventListener('input',e=>{S[id]=+e.target.value||0;const r=document.querySelector(`[data-for="${id}"]`);if(r)r.value=S[id];update()});
+});
+document.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>{S[r.dataset.for]=+r.value;$(r.dataset.for).value=r.value;update()}));
+$('lease').addEventListener('change',e=>{S.lease=e.target.checked;update()});
+$('manualCheck').addEventListener('change',e=>{S.manualCheck=e.target.checked;update()});
+document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{
+  // сценарий меняет только допущения о спросе, цена работы и меню остаются как есть
+  const keep={drv:S.drv,lease:S.lease,priceCash:S.priceCash,priceLease:S.priceLease,leaseDown:S.leaseDown,leaseMonthly:S.leaseMonthly,opex:S.opex,horizon:S.horizon};
+  preset=b.dataset.p;S=Object.assign(freshState(preset),keep);syncInputs();update()}));
+$('reset').addEventListener('click',()=>{S=freshState(preset);syncInputs();update()});
+
+function update(){
+  if(S.horizon<6)S.horizon=6;if(S.horizon>48)S.horizon=48;if(S.migrMonths<1)S.migrMonths=1;
+  $('leaseBox').hidden=!S.lease;$('cashBox').hidden=S.lease;
+  $('mixBox').hidden=S.manualCheck;$('manualBox').hidden=!S.manualCheck;
+  $('leaseTotalLbl').textContent=rub(S.priceLease);
+  const leaseMonths=S.leaseMonthly>0?Math.ceil(Math.max(0,S.priceLease-S.leaseDown)/S.leaseMonthly):0;
+  $('leaseNote').textContent=`Взнос ${rub(S.leaseDown)}, затем ${leaseMonths} ${plural(leaseMonths,'платёж','платежа','платежей')} по ${rub(S.leaseMonthly)}. Переплата ${rub(S.priceLease-S.priceCash)} к разовой оплате.`;
+  const mk=S.margin<100?S.margin/(100-S.margin)*100:0;
+  $('markupHint').textContent=`это наценка ≈ ${Math.round(mk)}% к себестоимости`;
+  for(const key in MENU){const el=document.querySelector(`[data-price="${key}"]`);if(el)el.textContent='≈ '+Math.round(catAvg(key))+' ₽'}
+  document.querySelectorAll('[data-box]').forEach(b=>b.hidden=!S.drv[b.dataset.box].on);
+  const R=calc();save();
+  const anyDrv=Object.values(S.drv).some(d=>d.on);
+  $('drvSum').textContent=anyDrv?`Вклад включённых функций: ${k(R.rows[Math.min(5,R.rows.length-1)].drvProfit)} прибыли на 6-й месяц, ${k(R.drvProfitSum)} за ${S.horizon} мес.`:'';
+
+  const last=R.rows[R.rows.length-1];
+  if(R.payback){$('kPayback').textContent=`${R.payback} ${plural(R.payback,'месяц','месяца','месяцев')}`;
+    $('kPaybackS').textContent=S.lease?`лизинг ${rub(R.total)}`+(R.covers&&R.covers<R.payback?`; взносы из прибыли с ${R.covers}-го мес`:''):`при оплате ${rub(R.total)} сразу`}
+  else{$('kPayback').textContent=`> ${S.horizon} мес`;$('kPaybackS').textContent='не окупается за выбранный срок'}
+  const steady=R.rows[Math.min(R.rows.length-1,Math.max(S.migrMonths,6))-1];
+  $('kMonthly').textContent=k(steady.profit);
+  $('kMonthlyS').textContent=`на ${steady.m}-й месяц, выручка +${k(steady.incRev)}`;
+  $('kCheck').textContent=rub(R.check);
+  $('kCheckS').textContent=S.manualCheck?'задан вручную':`позиция ≈ ${Math.round(R.unit)} ₽ по меню`;
+  $('kNetL').textContent=`Итог за ${S.horizon} мес`;
+  $('kNet').textContent=k(last.cumP-last.cumPay);
+  $('kNetS').textContent=`прибыль ${k(last.cumP)} минус оплата ${k(last.cumPay)}`;
+  drawTable(R);drawChart(R);
+}
+
+function drawTable(R){
+  let h='<tr><th>Мес</th><th>Новых активных</th><th>Перешли</th><th>Доп. выручка</th><th>Прибыль</th><th>Оплата студии</th><th>Прибыль накоп.</th><th>Оплачено накоп.</th></tr>';
+  for(const r of R.rows){h+=`<tr class="${r.m===R.payback?'pay':''}"><td>${r.m}</td><td>${Math.round(r.active)}</td><td>${Math.round(r.migrated)}</td><td>${rub(r.incRev)}</td><td>${rub(r.profit)}</td><td>${r.pay?rub(r.pay):'—'}</td><td>${rub(r.cumP)}</td><td>${rub(r.cumPay)}</td></tr>`}
+  $('tbl').innerHTML=h;
+}
+
+function drawChart(R){
+  const box=$('chart'),W=820,H=320,ml=64,mr=16,mt=14,mb=34,pw=W-ml-mr,ph=H-mt-mb;
+  const rows=R.rows,n=rows.length;
+  const vals=rows.flatMap(r=>[r.cumP,r.cumPay]);let lo=Math.min(0,...vals),hi=Math.max(...vals,1);
+  const step=niceStep((hi-lo)/5);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const x=i=>ml+(n===1?0:i/(n-1))*pw,y=v=>mt+(hi-v)/(hi-lo)*ph;
+  let g='';
+  for(let v=lo;v<=hi+1e-6;v+=step){g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#4a4456':'#24202c'}" stroke-width="1"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" fill="#9d98a8" font-size="11">${k(v)}</text>`}
+  const every=n>24?3:n>12?2:1;
+  rows.forEach((r,i)=>{if(r.m%every===0||r.m===1)g+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" fill="#9d98a8" font-size="11">${r.m}</text>`});
+  g+=`<text x="${W-mr}" y="${H-0}" text-anchor="end" fill="#9d98a8" font-size="10">месяц</text>`;
+  const path=key=>rows.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(r[key]).toFixed(1)).join(' ');
+  const payPath=rows.map((r,i)=>{const px=x(i).toFixed(1),py=y(r.cumPay).toFixed(1);if(!i)return `M${px} ${py}`;return `L${px} ${y(rows[i-1].cumPay).toFixed(1)} L${px} ${py}`}).join(' ');
+  g+=`<path d="${payPath}" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<path d="${path('cumP')}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(R.total)}" y2="${y(R.total)}" stroke="#e76624" stroke-opacity=".55" stroke-dasharray="2 5"/><text x="${ml+6}" y="${y(R.total)-6}" fill="#9d98a8" font-size="11">стоимость работы ${rub(R.total)}</text>`;
+  if(R.payback){const i=R.payback-1;g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${mt}" y2="${mt+ph}" stroke="#0aac23" stroke-dasharray="3 4"/><circle cx="${x(i)}" cy="${y(rows[i].cumP)}" r="5" fill="#0aac23" stroke="#17141d" stroke-width="2"/><text x="${Math.min(x(i)+8,W-mr-120)}" y="${mt+12}" fill="#efeef2" font-size="12" font-weight="600">окупилось: ${R.payback} мес</text>`}
+  g+=`<line id="xh" y1="${mt}" y2="${mt+ph}" stroke="#6a6378" stroke-width="1" visibility="hidden"/><circle id="d1" r="4" fill="var(--series-1)" stroke="#17141d" stroke-width="2" visibility="hidden"/><circle id="d2" r="4" fill="var(--series-2)" stroke="#17141d" stroke-width="2" visibility="hidden"/>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="transparent" id="hit"/>`;
+  let svg=box.querySelector('svg');if(svg)svg.remove();
+  box.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Накопленная прибыль и оплата по месяцам">${g}</svg>`);
+  svg=box.querySelector('svg');const tip=$('tip');
+  const hit=svg.querySelector('#hit');
+  hit.addEventListener('mousemove',e=>{
+    const pt=svg.getBoundingClientRect(),sx=(e.clientX-pt.left)/pt.width*W;
+    const i=Math.max(0,Math.min(n-1,Math.round((sx-ml)/pw*(n-1)))),r=rows[i];
+    ['xh'].forEach(id=>{const l=svg.querySelector('#'+id);l.setAttribute('x1',x(i));l.setAttribute('x2',x(i));l.setAttribute('visibility','visible')});
+    const d1=svg.querySelector('#d1'),d2=svg.querySelector('#d2');
+    d1.setAttribute('cx',x(i));d1.setAttribute('cy',y(r.cumP));d1.setAttribute('visibility','visible');
+    d2.setAttribute('cx',x(i));d2.setAttribute('cy',y(r.cumPay));d2.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>Месяц ${r.m}</b><div><i style="background:var(--series-1)"></i>Прибыль накоп.: ${rub(r.cumP)}</div><div><i style="background:var(--series-2)"></i>Оплачено: ${rub(r.cumPay)}</div><div style="color:#9d98a8;margin-top:3px">за месяц: прибыль ${rub(r.profit)}</div>`;
+    const px=x(i)/W*pt.width;tip.style.left=(px>pt.width*0.6?px-tip.offsetWidth-12:px+12)+'px';tip.style.top='10px';tip.style.opacity=1});
+  hit.addEventListener('mouseleave',()=>{tip.style.opacity=0;['xh','d1','d2'].forEach(id=>svg.querySelector('#'+id).setAttribute('visibility','hidden'))});
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r||1)));const f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+document.querySelectorAll('[data-drv]').forEach(c=>c.addEventListener('change',()=>{S.drv[c.dataset.drv].on=c.checked;update()}));
+document.querySelectorAll('[data-dk]').forEach(i=>i.addEventListener('input',()=>{const [a,b]=i.dataset.dk.split('.');S.drv[a][b]=+i.value||0;update()}));
+buildMix();syncInputs();update();
+</script>
+</body>
+</html>
