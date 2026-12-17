@@ -80,7 +80,6 @@ tr.pay td{background:rgba(10,172,35,.10)}
   <div>
     <div class="note" style="margin:0 0 6px">Сценарий</div>
     <div class="seg" id="presets">
-      <button data-p="low">Осторожный</button>
       <button data-p="base" class="on">Базовый</button>
       <button data-p="high">Хороший</button>
     </div>
@@ -226,7 +225,6 @@ const PRESETS = {
     mix:{protein:30,gainer:10,pre:5,smoothie:15,juice:5,coffee:15,author:12,cold:8},
     newPerMonth:12,newVisits:2,churn:20,baseClients:300,baseVisits:3,migrTarget:30,migrMonths:6,upFreq:10,upCheck:5,cashback:3,horizon:24,
     drv:{ref:{on:false,n:6,disc:10},blog:{on:false,n:8,disc:10},mall:{on:false,n:10,cost:5000},part:{on:false,n:40,disc:10}}},
-  low:{newPerMonth:5,newVisits:1.5,churn:30,baseClients:200,baseVisits:2,migrTarget:20,migrMonths:9,upFreq:5,upCheck:2,margin:60},
   high:{newPerMonth:20,newVisits:3,churn:15,baseClients:400,baseVisits:3,migrTarget:40,migrMonths:5,upFreq:15,upCheck:8,margin:68},
 };
 const KEY='bbshop-payback-v1';
@@ -234,8 +232,8 @@ let preset='base';
 let S=load();
 
 function freshState(p){const s=structuredClone(PRESETS.base);Object.assign(s,structuredClone(PRESETS[p]||{}));return s}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.s){preset=j.p||'base';const f=freshState(preset);const o=Object.assign(f,j.s);o.drv=Object.assign(freshState('base').drv,j.s.drv||{});return o}}catch(e){}return freshState('base')}
-function save(){localStorage.setItem(KEY,JSON.stringify({p:preset,s:S}))}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.s){preset=PRESETS[j.p]?j.p:'base';const f=freshState(preset);const o=Object.assign(f,j.s);o.drv=Object.assign(freshState('base').drv,j.s.drv||{});return o}}catch(e){}return freshState('base')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({p:preset,s:S}))}catch(e){}}
 
 const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const k=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+' млн ₽':a>=1e3?Math.round(a/1e3)+' тыс ₽':Math.round(a)+' ₽')};
